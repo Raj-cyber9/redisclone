@@ -22,6 +22,7 @@ public:
 
     std::mutex mtx;  // to handle multiple clieants at once 
     std::unordered_map<std::string, std::chrono::steady_clock::time_point> expiry; //making an expiry time for the data 
+    void cleanupExpired(); //function to automatically clean the expired values
 };
 
 #endif

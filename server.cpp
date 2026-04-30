@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cctype>
 #include <thread>
+#include <chrono>
 
 using namespace std;
 
@@ -99,9 +100,19 @@ void handleClient(int client_socket, Database& db) {
     close(client_socket);
 }
 
+
+void expiryWorker(Database& db) {
+    while (true) {
+        db.cleanupExpired();
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+}
+
 int main() {
     Database db;
     db.loadFromFile("data.txt");
+    thread cleaner(expiryWorker, ref(db));
+    cleaner.detach();
 
     int server_fd;
     struct sockaddr_in address;

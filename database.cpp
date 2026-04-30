@@ -75,3 +75,20 @@ void Database::loadFromFile(const std::string &filename)
 
     file.close();
 }
+
+//automatically cleaning the expired values
+
+void Database::cleanupExpired() {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto now = std::chrono::steady_clock::now();
+
+    for (auto it = expiry.begin(); it != expiry.end(); ) {
+        if (now > it->second) {
+            store.erase(it->first);
+            it = expiry.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
